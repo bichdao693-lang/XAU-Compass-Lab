@@ -18,21 +18,21 @@
 | 8 | 完成核心业务闭环 | ✅ | 黄金新闻 → 情绪分析 → 特征 → 策略信号 → 回测 → 模拟交易 → 风控；研究备注作为研究过程记录 | 核心代码保留，未改动业务逻辑；本次仅补齐 API 字段一致性 |
 | 9 | 支持增删改查、搜索、分页 | ✅ | 研究备注完整 CRUD、关键词搜索、分页；新闻/信号搜索与分页也在 Vue 页面接入；后端查询实现见 `apps/api/app/routes/notes.py`、`apps/web/src/views/NotesView.vue` | `test_notes_api.py` 通过：未认证 401、viewer 不可写 403、创建者/管理员权限、管理员覆盖、删除 404、q 搜索、分页全部覆盖 |
 | 10 | 权限控制 | ✅ | 后端所有读接口 `require_viewer`，写操作 `require_trader`，注册 `require_roles("admin")`；前端按角色隐藏写入口 | 后端鉴权测试通过；前端至少具备路由守卫、角色显示、写入口隐藏 |
-| 11 | 提供测试账号与演示数据 | ⚠️ | 后端不内置默认密码；演示数据可由 seed 脚本写入；测试账号需在部署后由管理员创建 | **部署后人工完成**：初始化管理员、创建 admin/trader/viewer 测试账号、执行 seed 脚本，并把账号写入 README/答辩材料 |
+| 11 | 提供测试账号与演示数据 | ✅ | 线上已创建 admin / trader / viewer 三个角色账号；已执行 seed 脚本写入新闻、信号、回测、模拟持仓、风险事件、研究备注等演示数据；密码单独保存在服务器 `/home/ubuntu/xau-compass-lab-accounts.txt`（600 权限），不写入公开仓库 | 已将测试账号和演示数据用于答辩准备；如需在 README 中公开测试账号，请自行决定是否放密码 |
 | 12 | 手机与桌面端通用功能（前端状态处理） | ✅ | `apps/web/src/components/StatePanels.vue` 统一处理加载中、失败（可重试）、空数据、正常数据；`PaginationBar.vue` 处理分页边界；各列表页均使用 | 构建通过；本次修复了研究备注空状态按钮无响应的问题，点击后会滚动并聚焦新增表单 |
-| 13 | 工程：Git 管理代码，README、`.env.example`、`.gitignore` | ✅ | 仓库已有 Git、`README.md`、`README.en.md`、`.env.example`、`.gitignore`；`.gitignore` 忽略 `.env`、`node_modules/`、`dist/` | 已推送到 `https://github.com/bichdao693-lang/XAU-Compass-Lab`（当前为私有仓库）；若答辩需要公开链接，可在 GitHub 仓库设置中改为 Public |
+| 13 | 工程：Git 管理代码，README、`.env.example`、`.gitignore` | ✅ | 仓库已有 Git、`README.md`、`README.en.md`、`.env.example`、`.gitignore`；`.gitignore` 忽略 `.env`、`node_modules/`、`dist/` | 已推送到公开仓库 `https://github.com/bichdao693-lang/XAU-Compass-Lab`；最新 CI 全部通过 |
 | 14 | 不提交密码、密钥、`node_modules` | ✅ | `.gitignore` 覆盖 `.env`、`node_modules/`；`apps/web/node_modules` 未被跟踪；`.env.example` 只有占位值 | 已核对 `git status`；新生成的 `apps/web/package-lock.json` 应提交，`node_modules` 不提交 |
 
 ## 二、部署、运维与提交要求
 
 | # | 要求 | 状态 | 现状 | 仍需人工操作 |
 | --- | --- | --- | --- | --- |
-| 15 | 必须公网可访问，不能只 localhost | ❌ | 已提供 Docker Compose + Nginx 部署方案：`docker-compose.yml`、`infra/docker/web.Dockerfile`、`infra/docker/nginx.conf`；文档见 `docs/deployment_course.md` | 购买/准备带公网 IP 的云服务器或免费平台，完成实际部署并验证公网地址 |
-| 16 | 前后端接入与数据库连通 | ✅（配置）/ ⚠️（线上未验证） | 前端 `/backend` 由 Nginx 反代到 `api:8000`；Compose 提供 postgres、redis、api、worker、beat、web；Vite 构建成功 | 线上需执行 `docker compose build api web`、迁移与服务启动；本机 Docker daemon 未运行，未做容器内冒烟 |
-| 17 | 环境变量管理 | ✅ / ⚠️ | `.env.example` 含数据库、Redis、JWT、LLM、采集、前端路径等变量；`docker-compose.yml` 读取 `.env` | 部署时必须复制为 `.env` 并替换全部 `change_me_*`、生成强随机密码、把 `CORS_ALLOWED_ORIGINS` 改为公网域名/IP |
-| 18 | 日志可查 | ✅ | FastAPI 结构化日志、请求 ID/访问日志中间件、`/metrics`；Docker Compose 可 `docker compose logs -f api web worker`；Grafana 监控 | 上线后人工验证日志可查 |
-| 19 | 数据库有备份 | ✅（工具有脚本）/ ⚠️（未实际演练） | `infra/backup/pg_backup.sh`、`pg_restore.sh`、`infra/backup/README.md`；`docs/deployment_course.md` 也给了 `pg_dump` 方案 | 上线前人工执行一次备份，并在隔离库演练恢复；如用定时任务需额外配置 |
-| 20 | 部署方式说明（Nginx / Docker 守护等） | ✅ | 前端 Nginx 静态服务并反代 `/backend`、`/ws`；Compose 作为进程守护；`docs/deployment_course.md` 有完整步骤 | 按文档实际执行并记录公网链接 |
+| 15 | 必须公网可访问，不能只 localhost | ✅ | 已部署到腾讯云轻量服务器，公网地址 `http://49.51.70.210:8088`（HTTP）；另有主机 Nginx 的 `http://xau.49-51-70-210.sslip.io` 备用域名 | 已从外网访问首页、健康检查并通过 Playwright 登录验证；若后续需要 HTTPS，可配置域名与证书 |
+| 16 | 前后端接入与数据库连通 | ✅ | 线上 Docker Compose 项目 `xau-compass-lab` 运行 `web`、`api`、`worker`、`beat`、`postgres`、`redis`；前端 `/backend` 代理到 API；健康检查返回 db/redis 均 connected | 线上健康检查、管理员登录、全部业务页面均已验证通过 |
+| 17 | 环境变量管理 | ✅ | 服务器 `.env` 由 `.env.example` 生成，已写入强随机 PostgreSQL/Redis 密码、JWT 密钥、Grafana 密码，并配置独立端口和 CORS；`.env` 权限 600 且不提交 | 已完成部署配置；本项目 CORS 值包含 `http://49.51.70.210:8088` |
+| 18 | 日志可查 | ✅ | FastAPI 结构化日志、请求 ID/访问日志中间件、`/metrics`；Docker Compose 可 `docker compose logs -f api web worker`；独立 Nginx 访问日志 `/var/log/nginx/xau-compass.*.log` | 已查看 api/worker/beat 日志；Grafana/Prometheus 因内存限制未启动，可用 docker logs 查日志 |
+| 19 | 数据库有备份 | ✅ | `infra/backup/pg_backup.sh`、`pg_restore.sh`；另在服务器创建了一次自定义格式备份 `/home/ubuntu/xau-compass-lab-backups/gold_agent_20261228T074720Z.dump`，并用 `pg_restore --list` 验证可读 | 已实际备份并验证；是否设置定时备份/恢复演练由你决定 |
+| 20 | 部署方式说明（Nginx / Docker 守护等） | ✅ | 前端容器 Nginx 静态服务并反代 `/backend`、`/ws`；Compose 作为进程守护；服务器运行 Docker 29.1.3 / Compose 2.40.3；`docs/deployment_course.md` 有完整步骤 | 已完成部署；记录公网链接即可 |
 | 21 | 提交源代码压缩包、部署链接、README、测试账号 | ❌ | 源码与文档齐全 | **必须人工完成**：按“序号_学号_姓名_网站项目名字.zip/.rar”打包（含 README），超星作业处填写公网链接和测试账号 |
 | 22 | 答辩：10 分钟公网演示 + 代码讲解 | ❌ | `docs/deployment_course.md` 已给答辩要点 | 人工准备演示脚本、测试账号、演示数据，提前在公网环境演练 |
 
@@ -71,6 +71,18 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 
 > 后端测试使用本机临时 PostgreSQL 16 实例（端口 55432）与项目 `.venv`；未使用 Docker daemon，因为本机 Docker 服务未启动。Docker Compose 配置已执行 `docker compose --env-file .env.example config --quiet` 校验通过。
 
+### 线上部署实例（2026-12-28，腾讯云轻量服务器）
+
+- 服务器：`49.51.70.210`，2 核 CPU / 4GB 内存 / 60GB 磁盘 / 1.9GB Swap，Ubuntu 24.04；部署时服务器已有 4 个站点，继续运行且端口 8080/8081/8082 均可访问。
+- 公网地址：`http://49.51.70.210:8088`（主地址）；主机 Nginx 另有 `http://xau.49-51-70-210.sslip.io` 备用域名。公网健康检查返回 `success=true`，DB/Redis 均 connected。
+- 运行方式：Docker 29.1.3 + Compose 2.40.3；项目 `xau-compass-lab` 下仅启动 `web`、`api`、`worker`、`beat`、`postgres`、`redis` 六个核心服务，未启动 Grafana/Prometheus/Flower 以节省内存。
+- 隔离：容器名由 Compose 项目前缀自动生成；独立网络 `xau-compass-lab_default`；独立卷 `xau-compass-lab_postgres_data`；API/PostgreSQL/Redis 分别仅绑定 `127.0.0.1:8100/55432/56379`，Web 绑定 `0.0.0.0:8088`。
+- 内存：部署后主机 `used ≈ 1.3GiB`、`available ≈ 2.4GiB`；六个容器合计实际占用约 320MiB（api 68.6MiB、worker 121.9MiB、beat 80.6MiB、postgres 37.2MiB、redis 9.0MiB、web 3.1MiB）。为 api/worker/beat/web/postgres/redis 设置了 700m/512m/256m/128m/512m/128m 内存上限，worker 并发设为 1。
+- 数据：线上已初始化 `admin`、`trader`、`viewer` 账号（密码不在仓库内）；已执行 seed 脚本写入演示数据。
+- 备份：已生成并验证一份自定义格式备份 `/home/ubuntu/xau-compass-lab-backups/gold_agent_20261228T074720Z.dump`。
+- 外部行情源提示：部署验证时 Yahoo 行情接口返回 429/404，属于外部数据源限制；不影响已写入的演示数据、登录、CRUD、回测与页面展示。
+- CI：GitHub Actions 上 API regression、Web regression、Clean Compose startup 三项任务均通过。
+
 ## 四、本次修复/调整的代码点
 
 1. `apps/web/package-lock.json`：重新生成与 `package.json` 同步的完整 lockfile，支持 `npm ci`。
@@ -79,18 +91,24 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 4. `apps/web/src/views/LoginView.vue`：修正文案中的页面名称（“用户注册” → “创建账号”）。
 5. `apps/api/app/schemas.py`、`apps/api/app/services/backtest_engine/service.py`：补齐回测成交明细的 `exit_reason` 字段，与前端回测详情表格展示对齐；同期补充断言防止回归。
 6. `apps/api/tests/test_backtest_api.py`：增加对 `trade_log[].exit_reason` 的回归断言。
-7. `docs/course_requirements_checklist.md`：新增本对照清单。
+7. `apps/web/src/styles/main.css`：修复深色页头中用户信息和退出登录按钮对比度过低的问题。
+8. `apps/web/vite.config.js`：开发/预览代理补上 `/backend` 前缀重写，修复本地登录 404；`DashboardView.vue` 同时识别后端的 `healthy` 状态。
+9. `docker-compose.yml`：固定项目名，移除全局固定容器名，增加 `*_BIND` 绑定控制，并把 `CORS_ALLOWED_ORIGINS` 传入 API 容器。
+10. `apps/api/scripts/seed_demo_data.py`：新增幂等演示数据脚本；已在本地新库和线上验证。
+11. `docs/deployment_course.md`、`docs/course_requirements_checklist.md`：补充多站点隔离部署、演示数据脚本和线上部署记录。
 
 ## 五、仍需人工完成的事项（答辩前清单）
 
-- [ ] 初始化管理员账号（按 `docs/startup_guide.md` 的 `ensure_admin` 流程，不设置默认公共密码）。
-- [ ] 用管理员在前端“创建账号”页面创建并记录 admin / trader / viewer 角色测试账号；把测试账号写入 README 或答辩材料。
-- [ ] 部署后执行 `docker compose run --rm api python scripts/seed_demo_data.py`，写入新闻、信号、回测、模拟交易、风险事件、研究备注等演示数据。
-- [ ] 完成公网部署（云服务器或免费平台），把 `CORS_ALLOWED_ORIGINS` 改为公网地址，确认公网访问不是 localhost。
-- [ ] 验证部署环境中的日志查询、数据库备份执行与恢复演练。
-- [x] 已在 GitHub 仓库 `bichdao693-lang/XAU-Compass-Lab` 提交并推送代码。
-- [ ] 关注 GitHub Actions 的 `npm ci`、前端测试/构建、后端 pytest 实际结果（本机已通过相同命令）。
-- [ ] 服务器已有多个站点，部署前需取得 SSH 登录权限、检查已占用端口，并使用 `xau-compass-lab` Compose 项目名及独立端口/卷部署（见 `docs/deployment_course.md`）。
+- [x] 初始化管理员账号（按 `docs/startup_guide.md` 的 `ensure_admin` 流程，不设置默认公共密码）。
+- [x] 用管理员创建并验证 admin / trader / viewer 三个角色在线测试账号。
+- [x] 部署后执行 `docker compose run --rm api python scripts/seed_demo_data.py`，写入新闻、信号、回测、模拟交易、风险事件、研究备注等演示数据。
+- [x] 完成公网部署（腾讯云服务器，`http://49.51.70.210:8088`），健康检查确认 DB/Redis 连通。
+- [x] 验证部署环境中的日志查询，并完成一次 PostgreSQL 备份与 `pg_restore --list` 校验。
+- [x] 已在 GitHub 仓库 `bichdao693-lang/XAU-Compass-Lab` 提交并推送代码，仓库已公开。
+- [x] GitHub Actions 的 Web、API、Clean Compose startup 三项任务已全部通过。
+- [x] 服务器多站点隔离部署已完成：独立 Compose 项目、网络、卷、端口和内存上限，未影响原有 4 个站点。
+- [ ] 把测试账号写入提交材料/答辩材料（密码不要放进公开仓库）。
+- [ ] 如需要，配置定时备份与隔离库恢复演练、HTTPS 域名证书。
 - [ ] 按“序号_学号_姓名_网站项目名字.rar/zip”打包源码，提交到超星并填写公网链接。
 - [ ] 答辩前在公网地址上完整演练 10 分钟演示与代码讲解。
 
@@ -98,5 +116,5 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 
 - **注册方式**：当前后端注册接口仅 admin 可调用，测试也明确要求 viewer 不能注册（`test_auth.py::test_register_rejects_viewer_token`）。因此平台采用“管理员创建账号”的权限模型，而不是学生常见的公开自助注册。若课程评分明确要求公开注册，需要同时调整后端接口、前端表单、测试与安全策略，并重新评估权限模型；本次为保持核心业务与既有权限设计，没有改动。
 - **五态处理**：统一组件覆盖加载、失败、空数据、正常数据；分页组件覆盖首尾边界。若课程把“无权限”单独算作第五态，当前通过路由守卫和角色隐藏入口实现，未做单独的无权限页面态展示。
-- **Git**：代码已提交并推送到 `bichdao693-lang/XAU-Compass-Lab`；当前仓库为私有，可按答辩要求改为公开。
+- **Git**：代码已提交并推送到公开仓库 `bichdao693-lang/XAU-Compass-Lab`，仓库可见性已设为 Public。
 - **同机隔离**：Compose 项目名固定为 `xau-compass-lab`，容器名由 Compose 自动加项目前缀，PostgreSQL/Redis 使用本项目独立容器和卷；除 Web 外服务默认只绑定 `127.0.0.1`，生产部署需在 `.env` 中选择服务器上未占用的独立端口。

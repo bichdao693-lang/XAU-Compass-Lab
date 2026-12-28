@@ -6,6 +6,8 @@ A gold-news research and paper-trading tool connecting news, market data, featur
 
 For developers and researchers learning financial data engineering, investigating gold-news strategies, and testing trading hypotheses. Run it locally and extend the workflow for your own experiments.
 
+Live course deployment: <http://49.51.70.210:8088>. Test accounts are provided separately by the deployer; passwords are not stored in this public repository.
+
 ## Capabilities
 
 - Ingest news and market data, track source health, and configure multiple providers and failover.
@@ -49,9 +51,10 @@ docker compose up -d postgres redis
 docker compose run --rm api python -m alembic upgrade head
 ```
 
-Create your login account using the first-administrator instructions in the [startup guide](docs/startup_guide.md), then start the research services:
+Create your login account using the first-administrator instructions in the [startup guide](docs/startup_guide.md). Optionally seed demo data (the author defaults to the administrator named `admin`; set `DEMO_AUTHOR_USERNAME` to use another administrator), then start the research services:
 
 ```powershell
+docker compose run --rm api python scripts/seed_demo_data.py
 docker compose up -d api worker beat web flower
 ```
 

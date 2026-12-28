@@ -6,6 +6,8 @@
 
 本项目面向学习金融数据工程、研究黄金新闻策略和验证策略想法的开发者与研究者，可在本地运行和扩展。
 
+在线演示（课程部署实例）：<http://49.51.70.210:8088>。测试账号由部署者单独提供，公开仓库不保存密码。
+
 ## 它能做什么
 
 - 采集新闻与行情，记录来源健康状态，支持配置多个来源和故障切换。
@@ -49,9 +51,10 @@ docker compose up -d postgres redis
 docker compose run --rm api python -m alembic upgrade head
 ```
 
-按照[启动指南](docs/startup_guide.md)的“初始化首个管理员”步骤创建自己的登录账户，然后启动研究服务：
+按照[启动指南](docs/startup_guide.md)的“初始化首个管理员”步骤创建自己的登录账户。可选：写入演示数据（要求管理员用户名为 `admin`，或用 `DEMO_AUTHOR_USERNAME` 指定其他管理员），然后启动研究服务：
 
 ```powershell
+docker compose run --rm api python scripts/seed_demo_data.py
 docker compose up -d api worker beat web flower
 ```
 
