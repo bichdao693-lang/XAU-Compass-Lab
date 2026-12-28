@@ -277,6 +277,21 @@ button { cursor: pointer; }
 }
 .status-pill--warning { color: var(--rose); background: var(--rose-soft); border-color: rgba(142, 63, 48, 0.16); }
 
+.app-header .status-pill {
+  background: rgba(255, 248, 238, 0.12);
+  color: #fff8ee;
+  border-color: rgba(255, 248, 238, 0.24);
+}
+
+.app-header .button--ghost {
+  color: #fff8ee;
+}
+
+.app-header .button--ghost:hover {
+  background: rgba(255, 248, 238, 0.14);
+  color: #fff8ee;
+}
+
 .list { display: grid; gap: var(--space-3); }
 .list-item {
   display: grid;
