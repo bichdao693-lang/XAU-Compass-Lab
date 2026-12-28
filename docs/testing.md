@@ -39,7 +39,7 @@ Do not regenerate dependency versions merely to work around an unrelated test fa
 
 ## CI
 
-[GitHub Actions](https://github.com/binnnnnn520/XAU-Compass-Lab/actions/workflows/ci.yml) runs three independent jobs:
+[GitHub Actions](https://github.com/bichdao693-lang/XAU-Compass-Lab/actions/workflows/ci.yml) runs three independent jobs:
 
 | Job | Checks |
 | --- | --- |

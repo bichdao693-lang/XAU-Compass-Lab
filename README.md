@@ -34,7 +34,7 @@
 克隆仓库，并在 PowerShell 中创建自己的本地配置：
 
 ```powershell
-git clone https://github.com/binnnnnn520/XAU-Compass-Lab.git
+git clone https://github.com/bichdao693-lang/XAU-Compass-Lab.git
 Set-Location XAU-Compass-Lab
 Copy-Item .env.example .env
 ```

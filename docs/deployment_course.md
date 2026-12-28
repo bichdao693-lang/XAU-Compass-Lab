@@ -26,7 +26,7 @@
 3. 克隆仓库并创建配置：
 
 ```bash
-git clone https://github.com/binnnnnn520/XAU-Compass-Lab.git
+git clone https://github.com/bichdao693-lang/XAU-Compass-Lab.git
 cd XAU-Compass-Lab
 cp .env.example .env
 ```

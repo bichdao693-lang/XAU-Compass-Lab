@@ -34,7 +34,7 @@ Docker and Docker Compose are required. Frontend development uses Node.js 22; ba
 Clone the repository and create local configuration in PowerShell:
 
 ```powershell
-git clone https://github.com/binnnnnn520/XAU-Compass-Lab.git
+git clone https://github.com/bichdao693-lang/XAU-Compass-Lab.git
 Set-Location XAU-Compass-Lab
 Copy-Item .env.example .env
 ```
