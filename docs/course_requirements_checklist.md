@@ -14,11 +14,11 @@
 | 4 | 适配手机与桌面 | ✅ | `apps/web/index.html` 含 viewport；`apps/web/src/styles/main.css` 含 900px / 600px 响应式断点、可横向滚动的表格、44px 触控导航 | 代码检查通过；建议答辩前在真实手机/浏览器开发者工具再走查一遍 |
 | 5 | 后端提供接口，实现注册登录与权限控制 | ✅ | FastAPI 提供 `/auth/login`、`/auth/refresh`、`/auth/register`；viewer / trader / admin 三级角色；注册仅 admin 可调用 | 后端回归测试 `test_auth.py` 通过；注册采用“管理员创建账号”模型，不是公开自助注册 |
 | 6 | 连接 SQLite / MySQL / PostgreSQL 等主流数据库，表结构合理，有主键、外键、常用索引 | ✅ | PostgreSQL 16；模型含 UUID 主键、`research_notes.created_by -> users.id` 外键、`created_at`/`created_by` 索引；核心模型见 `apps/api/app/models` | 迁移测试 `test_database_foundation.py` 通过；Alchemy 模型与迁移一致 |
-| 7 | 准备建表脚本与初始化数据 | ✅ / ⚠️ | Alembic 迁移 13 个，当前 head 为 `20261228_0013`（研究备注表）；首个管理员由 `ensure_admin` 初始化 | 迁移链已用 `alembic heads` 验证为单一 head；**演示用业务数据仍需人工准备**，外部新闻/行情源可用时也会自动采集 |
+| 7 | 准备建表脚本与初始化数据 | ✅ | Alembic 迁移 13 个，当前 head 为 `20261228_0013`（研究备注表）；首个管理员由 `ensure_admin` 初始化；演示数据由 `apps/api/scripts/seed_demo_data.py` 写入 | 迁移链已用 `alembic heads` 验证为单一 head；seed 脚本已在本机新库验证，可幂等写入新闻、信号、回测、模拟持仓、风险事件和研究备注 |
 | 8 | 完成核心业务闭环 | ✅ | 黄金新闻 → 情绪分析 → 特征 → 策略信号 → 回测 → 模拟交易 → 风控；研究备注作为研究过程记录 | 核心代码保留，未改动业务逻辑；本次仅补齐 API 字段一致性 |
 | 9 | 支持增删改查、搜索、分页 | ✅ | 研究备注完整 CRUD、关键词搜索、分页；新闻/信号搜索与分页也在 Vue 页面接入；后端查询实现见 `apps/api/app/routes/notes.py`、`apps/web/src/views/NotesView.vue` | `test_notes_api.py` 通过：未认证 401、viewer 不可写 403、创建者/管理员权限、管理员覆盖、删除 404、q 搜索、分页全部覆盖 |
 | 10 | 权限控制 | ✅ | 后端所有读接口 `require_viewer`，写操作 `require_trader`，注册 `require_roles("admin")`；前端按角色隐藏写入口 | 后端鉴权测试通过；前端至少具备路由守卫、角色显示、写入口隐藏 |
-| 11 | 提供测试账号与演示数据 | ❌ / ⚠️ | 后端不内置默认密码；测试账号需在部署后由管理员创建；演示数据依赖采集或人工写入 | **必须人工完成**：初始化管理员、创建 admin/trader/viewer 测试账号、准备新闻/信号/回测等演示数据，并把账号写入 README/答辩材料 |
+| 11 | 提供测试账号与演示数据 | ⚠️ | 后端不内置默认密码；演示数据可由 seed 脚本写入；测试账号需在部署后由管理员创建 | **部署后人工完成**：初始化管理员、创建 admin/trader/viewer 测试账号、执行 seed 脚本，并把账号写入 README/答辩材料 |
 | 12 | 手机与桌面端通用功能（前端状态处理） | ✅ | `apps/web/src/components/StatePanels.vue` 统一处理加载中、失败（可重试）、空数据、正常数据；`PaginationBar.vue` 处理分页边界；各列表页均使用 | 构建通过；本次修复了研究备注空状态按钮无响应的问题，点击后会滚动并聚焦新增表单 |
 | 13 | 工程：Git 管理代码，README、`.env.example`、`.gitignore` | ✅ | 仓库已有 Git、`README.md`、`README.en.md`、`.env.example`、`.gitignore`；`.gitignore` 忽略 `.env`、`node_modules/`、`dist/` | 已推送到 `https://github.com/bichdao693-lang/XAU-Compass-Lab`（当前为私有仓库）；若答辩需要公开链接，可在 GitHub 仓库设置中改为 Public |
 | 14 | 不提交密码、密钥、`node_modules` | ✅ | `.gitignore` 覆盖 `.env`、`node_modules/`；`apps/web/node_modules` 未被跟踪；`.env.example` 只有占位值 | 已核对 `git status`；新生成的 `apps/web/package-lock.json` 应提交，`node_modules` 不提交 |
@@ -85,7 +85,7 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 
 - [ ] 初始化管理员账号（按 `docs/startup_guide.md` 的 `ensure_admin` 流程，不设置默认公共密码）。
 - [ ] 用管理员在前端“创建账号”页面创建并记录 admin / trader / viewer 角色测试账号；把测试账号写入 README 或答辩材料。
-- [ ] 准备演示数据：新闻、情绪、信号、回测、模拟交易、风险事件、研究备注；必要时通过采集任务或 API/初始化脚本写入。
+- [ ] 部署后执行 `docker compose run --rm api python scripts/seed_demo_data.py`，写入新闻、信号、回测、模拟交易、风险事件、研究备注等演示数据。
 - [ ] 完成公网部署（云服务器或免费平台），把 `CORS_ALLOWED_ORIGINS` 改为公网地址，确认公网访问不是 localhost。
 - [ ] 验证部署环境中的日志查询、数据库备份执行与恢复演练。
 - [x] 已在 GitHub 仓库 `bichdao693-lang/XAU-Compass-Lab` 提交并推送代码。

@@ -40,9 +40,10 @@ docker compose up -d postgres redis
 docker compose run --rm api python -m alembic upgrade head
 ```
 
-6. 初始化首个管理员账号（见 `docs/startup_guide.md` 对应章节），然后启动全部服务：
+6. 初始化首个管理员账号（见 `docs/startup_guide.md` 对应章节）。如需答辩演示数据，先写入示例数据（要求管理员用户名默认为 `admin`，可用 `DEMO_AUTHOR_USERNAME` 指定其他管理员），再启动全部服务：
 
 ```bash
+docker compose run --rm api python scripts/seed_demo_data.py
 docker compose up -d api worker beat web flower
 ```
 
