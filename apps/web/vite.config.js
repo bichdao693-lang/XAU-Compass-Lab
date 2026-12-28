@@ -9,7 +9,8 @@ export default defineConfig({
     proxy: {
       '/backend': {
         target: process.env.API_ORIGIN || 'http://127.0.0.1:8000',
-        changeOrigin: true
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/backend/, '')
       },
       '/ws': {
         target: process.env.API_ORIGIN || 'http://127.0.0.1:8000',
@@ -24,7 +25,8 @@ export default defineConfig({
     proxy: {
       '/backend': {
         target: process.env.API_ORIGIN || 'http://127.0.0.1:8000',
-        changeOrigin: true
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/backend/, '')
       }
     }
   }

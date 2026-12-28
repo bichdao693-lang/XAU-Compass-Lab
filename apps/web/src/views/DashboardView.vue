@@ -50,7 +50,7 @@ onMounted(load)
     <section class="grid grid--metrics" aria-label="关键指标">
       <article class="card card--hover">
         <p class="metric__label">系统状态</p>
-        <p class="metric__value">{{ health?.status === 'ok' ? '正常' : health?.status || '未知' }}</p>
+        <p class="metric__value">{{ health?.status === 'ok' || health?.status === 'healthy' ? '正常' : health?.status || '未知' }}</p>
         <p class="metric__note">数据库 {{ health?.db_connected ? '已连接' : '未连接' }} · 缓存 {{ health?.redis_connected ? '已连接' : '未连接' }}</p>
       </article>
       <article class="card card--hover">
