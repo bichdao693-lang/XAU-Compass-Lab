@@ -98,6 +98,8 @@ npm --prefix apps/web run build
 - [Risk and engineering constraints](docs/architecture/05_tasks_risk.md)
 - [Capabilities and research limitations](docs/capabilities.md)
 - [Testing and verification](docs/testing.md)
+- [Defense script (Chinese)](docs/defense_script.md)
+- [Project structure and file guide (Chinese)](docs/project_structure.md)
 - [Contributing](CONTRIBUTING.md)
 
 Optional tools: [broker sandbox safety](docs/operations/broker_safety.md), [observation collection](docs/operations/paper_observation.md), [IBKR paper close-position checks](docs/operations/ibkr_paper_verification.md), and a [research report template](docs/operations/strategy_report_template.md). These are not part of default startup.

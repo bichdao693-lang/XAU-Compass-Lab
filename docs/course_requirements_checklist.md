@@ -34,7 +34,7 @@
 | 19 | 数据库有备份 | ✅ | `infra/backup/pg_backup.sh`、`pg_restore.sh`；另在服务器创建了一次自定义格式备份 `/home/ubuntu/xau-compass-lab-backups/gold_agent_20261228T074720Z.dump`，并用 `pg_restore --list` 验证可读 | 已实际备份并验证；是否设置定时备份/恢复演练由你决定 |
 | 20 | 部署方式说明（Nginx / Docker 守护等） | ✅ | 前端容器 Nginx 静态服务并反代 `/backend`、`/ws`；Compose 作为进程守护；服务器运行 Docker 29.1.3 / Compose 2.40.3；`docs/deployment_course.md` 有完整步骤 | 已完成部署；记录公网链接即可 |
 | 21 | 提交源代码压缩包、部署链接、README、测试账号 | ❌ | 源码与文档齐全 | **必须人工完成**：按“序号_学号_姓名_网站项目名字.zip/.rar”打包（含 README），超星作业处填写公网链接和测试账号 |
-| 22 | 答辩：10 分钟公网演示 + 代码讲解 | ❌ | `docs/deployment_course.md` 已给答辩要点 | 人工准备演示脚本、测试账号、演示数据，提前在公网环境演练 |
+| 22 | 答辩：10 分钟公网演示 + 代码讲解 | ⚠️ | `docs/deployment_course.md` 已给部署/答辩要点；`docs/defense_script.md` 已提供 10 分钟逐段演讲稿、3 分钟精简版和常见问答；`docs/project_structure.md` 逐个说明目录和文件 | 需要你把答辩稿讲熟，并在公网地址上完整演练一次 |
 
 ## 三、本次改造已完成的工程验证
 

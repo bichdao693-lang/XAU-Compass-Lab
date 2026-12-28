@@ -100,6 +100,8 @@ npm --prefix apps/web run build
 - [测试与验证](docs/testing.md)
 - [贡献指南](CONTRIBUTING.md)
 - [项目化考核部署与答辩指南](docs/deployment_course.md)
+- [答辩稿（10 分钟版 + 常见问答）](docs/defense_script.md)
+- [目录与文件说明](docs/project_structure.md)
 
 可选工具：[券商模拟账户安全](docs/operations/broker_safety.md)、[观测数据采集](docs/operations/paper_observation.md)、[IBKR 模拟平仓检查](docs/operations/ibkr_paper_verification.md)及[研究报告模板](docs/operations/strategy_report_template.md)。这些工具不属于默认启动步骤。
 
