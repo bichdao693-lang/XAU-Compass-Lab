@@ -72,7 +72,7 @@ def db_session(schema_engine: Engine):
         with schema_engine.begin() as connection:
             connection.execute(
                 text(
-                    "TRUNCATE TABLE live_parallel_observations, economic_events, model_versions, audit_logs, risk_events, paper_positions, paper_orders, backtest_runs, signals, "
+                    "TRUNCATE TABLE live_parallel_observations, economic_events, model_versions, audit_logs, research_notes, risk_events, paper_positions, paper_orders, backtest_runs, signals, "
                     "strategy_runs, sentiment_scores, event_tags, market_bars, news_items, news_sources "
                     "RESTART IDENTITY CASCADE"
                 )

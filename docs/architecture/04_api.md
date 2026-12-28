@@ -19,9 +19,11 @@ Base path: `/api/v1`. The running FastAPI application's `/docs` and `/openapi.js
 | POST | `/auth/login` | Local account login; access and refresh tokens |
 | POST | `/auth/refresh` | Exchange refresh token for access token |
 | POST | `/auth/register` | Admin-only local user creation |
-| GET | `/news`, `/news/{news_id}` | News list and detail |
+| GET | `/news`, `/news/{news_id}` | News list and detail; optional `q` keyword search |
 | GET | `/sentiment/aggregate`, `/events` | Aggregated sentiment and events |
-| GET | `/signals` | Signal records and feature evidence |
+| GET | `/signals` | Signal records and feature evidence; optional `q` keyword search |
+| GET, POST | `/notes` | Research notes list (`page`, `page_size`, `q`) and creation |
+| GET, PATCH, DELETE | `/notes/{note_id}` | Research note detail, update, and deletion |
 | POST | `/backtest` | Create a backtest |
 | GET | `/backtest`, `/backtest/{backtest_id}` | Backtest list and results |
 | GET | `/paper/orders`, `/paper/positions`, `/paper/account` | Simulated orders, positions, and account |
@@ -31,6 +33,20 @@ Base path: `/api/v1`. The running FastAPI application's `/docs` and `/openapi.js
 | WebSocket | `/ws/stream` | Authenticated real-time stream |
 
 `/metrics` is an operational endpoint outside the REST base. The Web application proxies backend traffic through its configured local API origin.
+
+## Keyword search
+
+- `GET /api/v1/news` accepts an optional `q` parameter that performs a case-insensitive substring match (`ILIKE`) against `title` and `summary`, combined with the existing filters and pagination.
+- `GET /api/v1/signals` accepts an optional `q` parameter that matches `reasoning` with `ILIKE`, combined with the existing filters and pagination.
+
+## Research notes
+
+`/api/v1/notes` exposes CRUD for research notes with fields `id`, `title`, `content`, `created_by` (User FK), `created_at`, and `updated_at`.
+
+- `GET /notes` (`page`, `page_size`, `q` matching `title` and `content` with `ILIKE`) and `GET /notes/{note_id}` are readable by all authenticated roles.
+- `POST /notes` (201 on creation) and `PATCH /notes/{note_id}` require `trader` or `admin`.
+- `DELETE /notes/{note_id}` requires `trader` or `admin` and returns `{"id": "<uuid>", "deleted": true}` in `data`.
+- Update and delete are allowed only for the note's creator, or for any `admin`; other traders receive `AUTH_FORBIDDEN` (403). Missing notes return `NOT_FOUND` (404).
 
 ## Local accounts
 

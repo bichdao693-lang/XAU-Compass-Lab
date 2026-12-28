@@ -18,6 +18,7 @@ from app.routes.backtest import router as backtest_router
 from app.routes.core_api import router as core_api_router
 from app.routes.health import router as health_router
 from app.routes.live import router as live_router
+from app.routes.notes import router as notes_router
 from app.routes.paper import router as paper_router
 from app.routes.websocket import router as websocket_router
 from app.schemas import ApiException, error_response
@@ -163,4 +164,5 @@ app.include_router(core_api_router, prefix="/api/v1")
 app.include_router(backtest_router, prefix="/api/v1")
 app.include_router(paper_router, prefix="/api/v1")
 app.include_router(live_router, prefix="/api/v1")
+app.include_router(notes_router, prefix="/api/v1")
 app.include_router(websocket_router, prefix="/api/v1")

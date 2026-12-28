@@ -154,6 +154,30 @@ class SignalListItemData(BaseModel):
     created_at: datetime
 
 
+class ResearchNoteData(BaseModel):
+    id: UUID
+    title: str
+    content: str
+    created_by: UUID
+    created_at: datetime
+    updated_at: datetime
+
+
+class ResearchNoteCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1)
+
+
+class ResearchNoteUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    content: str | None = Field(default=None, min_length=1)
+
+
+class ResearchNoteDeleteData(BaseModel):
+    id: UUID
+    deleted: bool = True
+
+
 class BacktestCreateRequest(BaseModel):
     strategy_run_id: UUID
     start_date: date
@@ -173,6 +197,7 @@ class BacktestTradeLogItemData(BaseModel):
     side: str
     entry_time: datetime
     exit_time: datetime
+    exit_reason: str
     quantity: Decimal
     entry_price: Decimal
     exit_price: Decimal

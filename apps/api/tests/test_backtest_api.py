@@ -162,6 +162,7 @@ def test_backtest_endpoints_create_get_and_list(db_session) -> None:
     assert isinstance(detail_payload["data"]["equity_curve"][0], list)
     assert detail_payload["data"]["equity_curve"][0] == ["2026-04-01T00:00:00Z", "1000.00"]
     assert len(detail_payload["data"]["trade_log"]) == 2
+    assert detail_payload["data"]["trade_log"][0]["exit_reason"]
 
     list_response = asyncio.run(
         _request(

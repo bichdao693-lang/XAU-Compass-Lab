@@ -196,6 +196,7 @@ def _serialize_trade_log(trades: list[dict[str, str | int]]) -> list[BacktestTra
                 side=str(trade["side"]),
                 entry_time=datetime.fromisoformat(str(trade["entry_time"])),
                 exit_time=datetime.fromisoformat(str(trade["exit_time"])),
+                exit_reason=str(trade.get("exit_reason") or "signal"),
                 quantity=Decimal(str(trade["quantity"])),
                 entry_price=Decimal(str(trade["entry_price"])),
                 exit_price=Decimal(str(trade["exit_price"])),

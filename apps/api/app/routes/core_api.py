@@ -51,6 +51,7 @@ def read_news(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
     sentiment: SentimentLabel | None = None,
+    q: str | None = None,
     session: Session = Depends(get_session),
 ):
     start_date = ensure_utc_datetime(start_date, "start_date")
@@ -65,6 +66,7 @@ def read_news(
         start_date=start_date,
         end_date=end_date,
         sentiment=sentiment,
+        q=q,
     )
     return success_response(data)
 
@@ -116,6 +118,7 @@ def read_signals(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
     min_confidence: Decimal | None = Query(default=None, ge=0, le=1),
+    q: str | None = None,
     session: Session = Depends(get_session),
 ):
     start_date = ensure_utc_datetime(start_date, "start_date")
@@ -131,5 +134,6 @@ def read_signals(
         start_date=start_date,
         end_date=end_date,
         min_confidence=min_confidence,
+        q=q,
     )
     return success_response(data)

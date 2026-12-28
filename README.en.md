@@ -74,7 +74,7 @@ LLM calls include caching, batching, retries, and budget controls. Missing crede
 
 - API: FastAPI, SQLAlchemy, Alembic, PostgreSQL.
 - Background jobs: Celery, Redis.
-- Web: Next.js, React, TypeScript.
+- Web: Vue3, Vite, Vue Router, Pinia (the original Next.js implementation is kept in `apps/web-next` for reference).
 - Research: rule strategies, scikit-learn model interfaces, Optuna, optional probability calibration.
 - Monitoring: Flower, Prometheus, Grafana.
 
@@ -82,7 +82,7 @@ Run API tests in the project Python environment with an isolated PostgreSQL data
 
 ```powershell
 python -m pytest apps/api/tests/ -q -p no:cacheprovider
-npm ci --prefix apps/web
+npm install --prefix apps/web
 npm --prefix apps/web run test
 npm --prefix apps/web run build
 ```

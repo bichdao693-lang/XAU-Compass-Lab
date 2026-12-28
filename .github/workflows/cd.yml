@@ -58,13 +58,13 @@ jobs:
         run: npm --prefix apps/web run build
 
       - name: Archive web build
-        run: tar -czf web-next-build.tgz -C apps/web .next next.config.mjs package.json
+        run: tar -czf web-vue-build.tgz -C apps/web dist index.html package.json
 
       - name: Upload web package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: web-next-build
-          path: web-next-build.tgz
+          name: web-vue-build
+          path: web-vue-build.tgz
 
   docker-images:
     name: Docker images

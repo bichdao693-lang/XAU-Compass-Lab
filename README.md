@@ -74,7 +74,7 @@ LLM 调用包含缓存、批量处理、重试和预算控制。缺少密钥、�
 
 - API：FastAPI、SQLAlchemy、Alembic、PostgreSQL。
 - 异步任务：Celery、Redis。
-- Web：Next.js、React、TypeScript。
+- Web：Vue3、Vite、Vue Router、Pinia（原 Next.js 实现保留在 `apps/web-next` 供参考）。
 - 研究：规则策略、scikit-learn 模型接口、Optuna、可选概率校准。
 - 监控：Flower、Prometheus、Grafana。
 
@@ -82,7 +82,7 @@ LLM 调用包含缓存、批量处理、重试和预算控制。缺少密钥、�
 
 ```powershell
 python -m pytest apps/api/tests/ -q -p no:cacheprovider
-npm ci --prefix apps/web
+npm install --prefix apps/web
 npm --prefix apps/web run test
 npm --prefix apps/web run build
 ```
@@ -96,6 +96,7 @@ npm --prefix apps/web run build
 - [功能说明与研究限制](docs/capabilities.md)
 - [测试与验证](docs/testing.md)
 - [贡献指南](CONTRIBUTING.md)
+- [项目化考核部署与答辩指南](docs/deployment_course.md)
 
 可选工具：[券商模拟账户安全](docs/operations/broker_safety.md)、[观测数据采集](docs/operations/paper_observation.md)、[IBKR 模拟平仓检查](docs/operations/ibkr_paper_verification.md)及[研究报告模板](docs/operations/strategy_report_template.md)。这些工具不属于默认启动步骤。
 

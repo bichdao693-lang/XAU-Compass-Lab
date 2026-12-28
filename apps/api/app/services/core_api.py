@@ -52,6 +52,11 @@ def ensure_utc_datetime(value: datetime | None, field_name: str) -> datetime | N
     return value.astimezone(UTC)
 
 
+def contains_ilike_pattern(value: str) -> str:
+    escaped = value.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def _quantize(value: Decimal | None, precision: str = "0.0000") -> Decimal | None:
     if value is None:
         return None
@@ -137,6 +142,7 @@ def _news_row_query(
     start_date: datetime | None,
     end_date: datetime | None,
     sentiment: SentimentLabel | None,
+    q: str | None,
 ):
     stmt = select(NewsItem.id.label("id"), NewsItem.published_at.label("published_at")).select_from(NewsItem)
     if sentiment is not None:
@@ -150,6 +156,11 @@ def _news_row_query(
         stmt = stmt.where(NewsItem.published_at >= start_date)
     if end_date is not None:
         stmt = stmt.where(NewsItem.published_at <= end_date)
+    if q is not None and q.strip():
+        pattern = contains_ilike_pattern(q)
+        stmt = stmt.where(
+            NewsItem.title.ilike(pattern, escape="\\") | NewsItem.summary.ilike(pattern, escape="\\")
+        )
     return stmt.group_by(NewsItem.id, NewsItem.published_at)
 
 
@@ -163,6 +174,7 @@ def list_news(
     start_date: datetime | None,
     end_date: datetime | None,
     sentiment: SentimentLabel | None,
+    q: str | None = None,
 ) -> PaginatedData[NewsListItemData]:
     row_query = _news_row_query(
         source_id=source_id,
@@ -170,6 +182,7 @@ def list_news(
         start_date=start_date,
         end_date=end_date,
         sentiment=sentiment,
+        q=q,
     )
     total = session.execute(select(func.count()).select_from(row_query.subquery())).scalar_one()
     rows = session.execute(
@@ -333,6 +346,7 @@ def list_signals(
     start_date: datetime | None,
     end_date: datetime | None,
     min_confidence: Decimal | None,
+    q: str | None = None,
 ) -> PaginatedData[SignalListItemData]:
     row_query = select(Signal.id.label("id"), Signal.signal_time.label("signal_time")).select_from(Signal)
     if direction is not None:
@@ -347,6 +361,8 @@ def list_signals(
         row_query = row_query.where(Signal.signal_time <= end_date)
     if min_confidence is not None:
         row_query = row_query.where(Signal.confidence >= min_confidence)
+    if q is not None and q.strip():
+        row_query = row_query.where(Signal.reasoning.ilike(contains_ilike_pattern(q), escape="\\"))
     row_query = row_query.group_by(Signal.id, Signal.signal_time)
 
     total = session.execute(select(func.count()).select_from(row_query.subquery())).scalar_one()

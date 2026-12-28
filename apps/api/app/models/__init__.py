@@ -10,6 +10,7 @@ from app.models.news_item import NewsItem
 from app.models.news_source import NewsSource
 from app.models.paper_order import PaperOrder
 from app.models.paper_position import PaperPosition
+from app.models.research_note import ResearchNote
 from app.models.risk_event import RiskEvent
 from app.models.signal import Signal
 from app.models.strategy_run import StrategyRun
@@ -29,6 +30,7 @@ __all__ = [
     "NewsSource",
     "PaperOrder",
     "PaperPosition",
+    "ResearchNote",
     "RiskEvent",
     "Signal",
     "StrategyRun",

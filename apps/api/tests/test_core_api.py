@@ -319,6 +319,34 @@ def test_signals_endpoint_supports_filters_and_pagination(db_session) -> None:
     assert Decimal(signal["price_at_signal"]) == Decimal("2310.00000000")
 
 
+def test_news_list_supports_case_insensitive_q_on_title_and_summary(db_session) -> None:
+    _seed_core_api_data(db_session)
+
+    title_response = asyncio.run(_request(db_session, "/api/v1/news", params={"q": "DOVISH"}))
+    assert title_response.status_code == 200
+    title_data = title_response.json()["data"]
+    assert title_data["total"] == 1
+    assert title_data["items"][0]["title"] == "Gold rises on dovish Fed expectations"
+
+    summary_response = asyncio.run(_request(db_session, "/api/v1/news", params={"q": "PAYROLLS"}))
+    assert summary_response.status_code == 200
+    summary_data = summary_response.json()["data"]
+    assert summary_data["total"] == 1
+    assert summary_data["items"][0]["title"] == "Gold holds steady before payrolls"
+
+
+def test_signals_list_supports_case_insensitive_q_on_reasoning(db_session) -> None:
+    _seed_core_api_data(db_session)
+
+    response = asyncio.run(_request(db_session, "/api/v1/signals", params={"q": "MOMENTUM"}))
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["success"] is True
+    assert payload["data"]["total"] == 1
+    assert payload["data"]["items"][0]["reasoning"] == "Positive sentiment with supporting momentum."
+
+
 def test_invalid_query_param_returns_400_validation_error(db_session) -> None:
     _seed_core_api_data(db_session)
 

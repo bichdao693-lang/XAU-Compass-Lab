@@ -27,10 +27,10 @@ These checks cover documentation links, safe configuration defaults, runbook ins
 
 ## Web tests / 前端测试
 
-Use Node.js 22 and the committed npm lockfile:
+Use Node.js 22 (Vue3 + Vite + Vitest):
 
 ```powershell
-npm ci --prefix apps/web
+npm install --prefix apps/web
 npm --prefix apps/web run test
 npm --prefix apps/web run build
 ```

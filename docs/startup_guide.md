@@ -133,7 +133,7 @@ Use a dedicated PostgreSQL database for tests. Host-side connections use `127.0.
 python -m pip install -e apps/api
 python -m pip install pytest
 python -m pytest apps/api/tests/ -q -p no:cacheprovider
-npm ci --prefix apps/web
+npm install --prefix apps/web
 npm --prefix apps/web run test
 npm --prefix apps/web run build
 ```
@@ -149,6 +149,6 @@ docker compose stop
 
 `docker compose down` removes this Compose project's containers and network while keeping named volumes. Deleting volumes removes local research data; routine shutdown does not require it.
 
-Override `WEB_PORT`, `API_PORT`, `POSTGRES_PORT`, `REDIS_PORT`, `FLOWER_PORT`, `PROMETHEUS_PORT`, or `GRAFANA_PORT` in your local configuration when ports conflict. Use a separate Compose project name when running multiple copies, and do not stop another project's containers.
+Override `WEB_PORT`, `API_PORT`, `POSTGRES_PORT`, `REDIS_PORT`, `FLOWER_PORT`, `PROMETHEUS_PORT`, or `GRAFANA_PORT` in your local configuration when ports conflict. The `*_BIND` variables control the host address each service listens on; API, database, Redis, Flower, Prometheus, and Grafana default to `127.0.0.1`, while Web defaults to `0.0.0.0`. This Compose project is named `xau-compass-lab` and creates its own network and named volumes, so multiple copies/sites on one host stay isolated. Do not stop another project's containers.
 
 Optional tools: [broker sandbox safety](operations/broker_safety.md), [observation collection](operations/paper_observation.md), [backups](../infra/backup/README.md), and [isolated recovery rehearsal](../infra/dr/README.md). Each requires separate configuration; none is needed for the default research workflow.
