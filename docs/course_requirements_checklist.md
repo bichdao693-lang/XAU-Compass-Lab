@@ -20,7 +20,7 @@
 | 10 | 权限控制 | ✅ | 后端所有读接口 `require_viewer`，写操作 `require_trader`，注册 `require_roles("admin")`；前端按角色隐藏写入口 | 后端鉴权测试通过；前端至少具备路由守卫、角色显示、写入口隐藏 |
 | 11 | 提供测试账号与演示数据 | ❌ / ⚠️ | 后端不内置默认密码；测试账号需在部署后由管理员创建；演示数据依赖采集或人工写入 | **必须人工完成**：初始化管理员、创建 admin/trader/viewer 测试账号、准备新闻/信号/回测等演示数据，并把账号写入 README/答辩材料 |
 | 12 | 手机与桌面端通用功能（前端状态处理） | ✅ | `apps/web/src/components/StatePanels.vue` 统一处理加载中、失败（可重试）、空数据、正常数据；`PaginationBar.vue` 处理分页边界；各列表页均使用 | 构建通过；本次修复了研究备注空状态按钮无响应的问题，点击后会滚动并聚焦新增表单 |
-| 13 | 工程：Git 管理代码，README、`.env.example`、`.gitignore` | ✅ / ⚠️ | 仓库已有 Git、`README.md`、`README.en.md`、`.env.example`、`.gitignore`；`.gitignore` 忽略 `.env`、`node_modules/`、`dist/` | 代码尚未提交/推送（任务要求不 `git commit`）；**需人工提交并推送后才有公网仓库/部署** |
+| 13 | 工程：Git 管理代码，README、`.env.example`、`.gitignore` | ✅ | 仓库已有 Git、`README.md`、`README.en.md`、`.env.example`、`.gitignore`；`.gitignore` 忽略 `.env`、`node_modules/`、`dist/` | 已推送到 `https://github.com/bichdao693-lang/XAU-Compass-Lab`（当前为私有仓库）；若答辩需要公开链接，可在 GitHub 仓库设置中改为 Public |
 | 14 | 不提交密码、密钥、`node_modules` | ✅ | `.gitignore` 覆盖 `.env`、`node_modules/`；`apps/web/node_modules` 未被跟踪；`.env.example` 只有占位值 | 已核对 `git status`；新生成的 `apps/web/package-lock.json` 应提交，`node_modules` 不提交 |
 
 ## 二、部署、运维与提交要求
@@ -88,7 +88,9 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 - [ ] 准备演示数据：新闻、情绪、信号、回测、模拟交易、风险事件、研究备注；必要时通过采集任务或 API/初始化脚本写入。
 - [ ] 完成公网部署（云服务器或免费平台），把 `CORS_ALLOWED_ORIGINS` 改为公网地址，确认公网访问不是 localhost。
 - [ ] 验证部署环境中的日志查询、数据库备份执行与恢复演练。
-- [ ] 在 GitHub/远程仓库提交并推送代码，确认 CI 的 `npm ci`、前端测试/构建、后端 pytest 实际跑通。
+- [x] 已在 GitHub 仓库 `bichdao693-lang/XAU-Compass-Lab` 提交并推送代码。
+- [ ] 关注 GitHub Actions 的 `npm ci`、前端测试/构建、后端 pytest 实际结果（本机已通过相同命令）。
+- [ ] 服务器已有多个站点，部署前需取得 SSH 登录权限、检查已占用端口，并使用 `xau-compass-lab` Compose 项目名及独立端口/卷部署（见 `docs/deployment_course.md`）。
 - [ ] 按“序号_学号_姓名_网站项目名字.rar/zip”打包源码，提交到超星并填写公网链接。
 - [ ] 答辩前在公网地址上完整演练 10 分钟演示与代码讲解。
 
@@ -96,4 +98,5 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 
 - **注册方式**：当前后端注册接口仅 admin 可调用，测试也明确要求 viewer 不能注册（`test_auth.py::test_register_rejects_viewer_token`）。因此平台采用“管理员创建账号”的权限模型，而不是学生常见的公开自助注册。若课程评分明确要求公开注册，需要同时调整后端接口、前端表单、测试与安全策略，并重新评估权限模型；本次为保持核心业务与既有权限设计，没有改动。
 - **五态处理**：统一组件覆盖加载、失败、空数据、正常数据；分页组件覆盖首尾边界。若课程把“无权限”单独算作第五态，当前通过路由守卫和角色隐藏入口实现，未做单独的无权限页面态展示。
-- **Git**：按任务要求未执行 `git commit`，所有改动留在工作区，需人工提交。
+- **Git**：代码已提交并推送到 `bichdao693-lang/XAU-Compass-Lab`；当前仓库为私有，可按答辩要求改为公开。
+- **同机隔离**：Compose 项目名固定为 `xau-compass-lab`，容器名由 Compose 自动加项目前缀，PostgreSQL/Redis 使用本项目独立容器和卷；除 Web 外服务默认只绑定 `127.0.0.1`，生产部署需在 `.env` 中选择服务器上未占用的独立端口。
