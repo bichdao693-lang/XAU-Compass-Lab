@@ -28,6 +28,7 @@ services:
     environment:
       APP_VERSION: ${APP_VERSION:-0.1.0}
       AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:?AUTH_TOKEN_SECRET is required}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       DATABASE_HOST: postgres
       DATABASE_PORT: "5432"
@@ -73,6 +74,7 @@ services:
     environment:
       APP_VERSION: ${APP_VERSION:-0.1.0}
       AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:?AUTH_TOKEN_SECRET is required}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       DATABASE_HOST: postgres
       DATABASE_PORT: "5432"
@@ -116,6 +118,7 @@ services:
     environment:
       APP_VERSION: ${APP_VERSION:-0.1.0}
       AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:?AUTH_TOKEN_SECRET is required}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       DATABASE_HOST: postgres
       DATABASE_PORT: "5432"
