@@ -14,7 +14,7 @@
 | 4 | 适配手机与桌面 | ✅ | `apps/web/index.html` 含 viewport；`apps/web/src/styles/main.css` 含 900px / 600px 响应式断点、可横向滚动的表格、44px 触控导航 | 代码检查通过；建议答辩前在真实手机/浏览器开发者工具再走查一遍 |
 | 5 | 后端提供接口，实现注册登录与权限控制 | ✅ | FastAPI 提供 `/auth/login`、`/auth/refresh`、`/auth/register`；viewer / trader / admin 三级角色；注册仅 admin 可调用 | 后端回归测试 `test_auth.py` 通过；注册采用“管理员创建账号”模型，不是公开自助注册 |
 | 6 | 连接 SQLite / MySQL / PostgreSQL 等主流数据库，表结构合理，有主键、外键、常用索引 | ✅ | PostgreSQL 16；模型含 UUID 主键、`research_notes.created_by -> users.id` 外键、`created_at`/`created_by` 索引；核心模型见 `apps/api/app/models` | 迁移测试 `test_database_foundation.py` 通过；Alchemy 模型与迁移一致 |
-| 7 | 准备建表脚本与初始化数据 | ✅ | Alembic 迁移 13 个，当前 head 为 `20261228_0013`（研究备注表）；首个管理员由 `ensure_admin` 初始化；演示数据由 `apps/api/scripts/seed_demo_data.py` 写入 | 迁移链已用 `alembic heads` 验证为单一 head；seed 脚本已在本机新库验证，可幂等写入新闻、信号、回测、模拟持仓、风险事件和研究备注 |
+| 7 | 准备建表脚本与初始化数据 | ✅ | Alembic 迁移 13 个，当前 head 为 `20261228_0013`（研究备注表）；首个管理员由 `ensure_admin` 初始化；演示数据由 `apps/api/scripts/seed_demo_data.py` 写入，包含 2120 根 XAUUSD 1h 市场 K 线 | 迁移链已用 `alembic heads` 验证为单一 head；seed 脚本已在本机新库和线上验证，可幂等写入新闻、信号、回测、市场 K 线、模拟持仓、风险事件和研究备注 |
 | 8 | 完成核心业务闭环 | ✅ | 黄金新闻 → 情绪分析 → 特征 → 策略信号 → 回测 → 模拟交易 → 风控；研究备注作为研究过程记录 | 核心代码保留，未改动业务逻辑；本次仅补齐 API 字段一致性 |
 | 9 | 支持增删改查、搜索、分页 | ✅ | 研究备注完整 CRUD、关键词搜索、分页；新闻/信号搜索与分页也在 Vue 页面接入；后端查询实现见 `apps/api/app/routes/notes.py`、`apps/web/src/views/NotesView.vue` | `test_notes_api.py` 通过：未认证 401、viewer 不可写 403、创建者/管理员权限、管理员覆盖、删除 404、q 搜索、分页全部覆盖 |
 | 10 | 权限控制 | ✅ | 后端所有读接口 `require_viewer`，写操作 `require_trader`，注册 `require_roles("admin")`；前端按角色隐藏写入口 | 后端鉴权测试通过；前端至少具备路由守卫、角色显示、写入口隐藏 |
@@ -78,9 +78,10 @@ python -m pytest apps/api/tests/test_database_foundation.py \
 - 运行方式：Docker 29.1.3 + Compose 2.40.3；项目 `xau-compass-lab` 下仅启动 `web`、`api`、`worker`、`beat`、`postgres`、`redis` 六个核心服务，未启动 Grafana/Prometheus/Flower 以节省内存。
 - 隔离：容器名由 Compose 项目前缀自动生成；独立网络 `xau-compass-lab_default`；独立卷 `xau-compass-lab_postgres_data`；API/PostgreSQL/Redis 分别仅绑定 `127.0.0.1:8100/55432/56379`，Web 绑定 `0.0.0.0:8088`。
 - 内存：部署后主机 `used ≈ 1.3GiB`、`available ≈ 2.4GiB`；六个容器合计实际占用约 320MiB（api 68.6MiB、worker 121.9MiB、beat 80.6MiB、postgres 37.2MiB、redis 9.0MiB、web 3.1MiB）。为 api/worker/beat/web/postgres/redis 设置了 700m/512m/256m/128m/512m/128m 内存上限，worker 并发设为 1。
-- 数据：线上已初始化 `admin`、`trader`、`viewer` 账号（密码不在仓库内）；已执行 seed 脚本写入演示数据。
+- 数据：线上已初始化 `admin`、`trader`、`viewer` 账号（密码不在仓库内）；已执行 seed 脚本写入演示数据和 2120 根市场 K 线。
+- 功能验证：线上 API 逐项检查 36/36 通过；浏览器 UI 检查 13/13 通过；实际通过公开 API 以 trader 角色创建了一次回测，状态 `completed`，viewer 创建回测返回 403，越权与权限边界正常。
 - 备份：已生成并验证一份自定义格式备份 `/home/ubuntu/xau-compass-lab-backups/gold_agent_20261228T074720Z.dump`。
-- 外部行情源提示：部署验证时 Yahoo 行情接口返回 429/404，属于外部数据源限制；不影响已写入的演示数据、登录、CRUD、回测与页面展示。
+- 外部行情源提示：部署验证时 Yahoo 行情接口返回 429/404，属于外部数据源限制；不影响已写入的演示数据、登录、CRUD、回测与页面展示。worker 的定时行情同步会继续重试，若需持续实时行情应更换数据源。
 - CI：GitHub Actions 上 API regression、Web regression、Clean Compose startup 三项任务均通过。
 
 ## 四、本次修复/调整的代码点
