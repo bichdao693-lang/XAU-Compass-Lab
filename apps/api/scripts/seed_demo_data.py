@@ -12,6 +12,7 @@ Run inside the API container after migrations and administrator setup:
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import sys
 from datetime import UTC, date, datetime, timedelta
@@ -29,6 +30,7 @@ from app.database import SessionLocal
 from app.models import (
     BacktestRun,
     EventTag,
+    MarketBar,
     NewsItem,
     NewsSource,
     PaperOrder,
@@ -52,6 +54,56 @@ def title_hash(title: str) -> str:
     return hashlib.sha256(title.encode("utf-8")).hexdigest()
 
 
+def seed_market_bars(session) -> int:
+    """Fill the 1h XAUUSD series needed by the backtest form.
+
+    The worker normally produces these bars.  A deployed demo must still be
+    able to create a backtest when an external market-data provider is down.
+    Only missing bar timestamps are inserted, so the script is safe to rerun.
+    """
+    symbol = "XAUUSD"
+    timeframe = "1h"
+    start = datetime(2026, 10, 1, tzinfo=UTC)
+    end = NOW.replace(minute=0, second=0, microsecond=0)
+    existing = set(
+        session.scalars(
+            select(MarketBar.bar_time).where(
+                MarketBar.symbol == symbol,
+                MarketBar.timeframe == timeframe,
+                MarketBar.bar_time >= start,
+                MarketBar.bar_time <= end,
+            )
+        )
+    )
+    previous_close = Decimal("2635.0000")
+    added = 0
+    bar_time = start
+    index = 0
+    while bar_time <= end:
+        if bar_time not in existing:
+            wave = Decimal(str(round(15 * math.sin(index / 12) + 4 * math.sin(index / 5), 4)))
+            close = (previous_close + wave * Decimal("0.15") + Decimal("0.02")).quantize(Decimal("0.01"))
+            open_price = previous_close
+            session.add(
+                MarketBar(
+                    symbol=symbol,
+                    timeframe=timeframe,
+                    bar_time=bar_time,
+                    open=open_price,
+                    high=max(open_price, close) + Decimal("0.80"),
+                    low=min(open_price, close) - Decimal("0.80"),
+                    close=close,
+                    volume=Decimal("120.00000000"),
+                    data_source="demo",
+                )
+            )
+            added += 1
+            previous_close = close
+        bar_time += timedelta(hours=1)
+        index += 1
+    return added
+
+
 def main() -> None:
     author_username = os.getenv("DEMO_AUTHOR_USERNAME", "admin")
     with SessionLocal.begin() as session:
@@ -61,9 +113,10 @@ def main() -> None:
                 f"Demo author '{author_username}' not found. Create the administrator first."
             )
 
+        bars_added = seed_market_bars(session)
         existing_news = session.scalar(select(func.count()).select_from(NewsItem)) or 0
         if existing_news:
-            print("demo data already present; nothing to do")
+            print(f"demo news already present; added {bars_added} missing market bars")
             return
 
         source = NewsSource(
